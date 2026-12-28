@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fern Street Bakery</title>
+</head>
+<body>
+  <main>
+    <h1>Fern Street Bakery</h1>
+    <p>Fresh sourdough and pastries, baked every morning.</p>
+    <p><a href="hours.html">Opening hours</a> | <a href="contact.html">Contact</a></p>
+  </main>
+  <script type="module">
+    import { createBot } from './tiny-site-bot/tiny-site-bot.js';
+    createBot({
+      name: 'Crumb',
+      launcher: '🥐',
+      theme: { accent: '#8a3b12' },
+      helpLink: { label: 'Contact the bakery', url: 'contact.html' },
+      responses: [{ match: ['gluten', 'gluten free'], text: 'Ask our staff about allergens before ordering.', link: { label: 'Contact us', url: 'contact.html' } }],
+    });
+  </script>
+</body>
+</html>

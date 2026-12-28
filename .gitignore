@@ -1,0 +1,4 @@
+node_modules/
+demo/tiny-site-bot/
+demo/tsb-sw.js
+*.zip

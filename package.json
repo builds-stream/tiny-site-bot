@@ -1,0 +1,28 @@
+{
+  "name": "@builds-stream/tiny-site-bot",
+  "version": "0.1.0",
+  "description": "A tiny in-browser helper bot for static sites: finds pages, handles small talk, says when it doesn't know.",
+  "type": "module",
+  "main": "src/tiny-site-bot.js",
+  "exports": { ".": "./src/tiny-site-bot.js" },
+  "bin": { "tiny-site-bot": "bin/cli.js" },
+  "files": ["src", "bin"],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/builds-stream/tiny-site-bot.git"
+  },
+  "homepage": "https://github.com/builds-stream/tiny-site-bot#readme",
+  "bugs": {
+    "url": "https://github.com/builds-stream/tiny-site-bot/issues"
+  },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node bin/cli.js build demo && npx --yes serve@14.2.4 demo"
+  },
+  "engines": { "node": ">=18" },
+  "keywords": ["chatbot", "static-site", "rag", "service-worker", "web-worker"],
+  "license": "MIT"
+}
