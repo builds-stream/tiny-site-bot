@@ -1,6 +1,6 @@
 {
   "name": "@builds-stream/tiny-site-bot",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A tiny in-browser helper bot for static sites: finds pages, handles small talk, says when it doesn't know.",
   "type": "module",
   "main": "src/tiny-site-bot.js",
