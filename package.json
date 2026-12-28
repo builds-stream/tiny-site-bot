@@ -14,7 +14,7 @@
     "type": "git",
     "url": "git+https://github.com/builds-stream/tiny-site-bot.git"
   },
-  "homepage": "https://github.com/builds-stream/tiny-site-bot#readme",
+  "homepage": "code.builds.stream/tiny-site-bot",
   "bugs": {
     "url": "https://github.com/builds-stream/tiny-site-bot/issues"
   },
