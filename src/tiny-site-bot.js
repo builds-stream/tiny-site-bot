@@ -96,9 +96,50 @@ export function createBot(options = {}) {
   const form = el('form', { hidden: true }, input, el('button', { className: 'primary', textContent: 'Send' }));
   const panel = el('section', { className: 'panel', role: 'dialog', ariaLabel: config.name, hidden: true },
     el('header', {}, el('div', {}, el('strong', { textContent: config.name }), status), closeBtn), terms, log, form);
-  const launcher = el('button', { className: 'launcher', type: 'button', textContent: config.launcher, ariaLabel: `Open ${config.name}`, ariaExpanded: 'false' });
+  const label = el('span', { className: 'tsb-label', textContent: config.launcher });
+  const launcher = el('button', { className: 'launcher', type: 'button', ariaLabel: `Open ${config.name}`, ariaExpanded: 'false' }, label);
   root.append(el('style', { textContent: styles + config.css }), panel, launcher);
   (config.target || document.body).append(host);
+
+  // Smoothly collapse pill launcher label on scroll.
+  let cleanupScroll = () => {};
+  if (config.buttonShape === 'pill') {
+    let fullWidth = 96;
+    let current = Math.min(1, Math.max(0, window.scrollY / 220));
+    let target = current;
+    let rafId = 0;
+    const apply = value => {
+      launcher.style.setProperty('--p', value.toFixed(4));
+      label.style.maxWidth = value <= 0.001 ? 'none' : `${(fullWidth * (1 - value)).toFixed(2)}px`;
+    };
+    const measure = () => {
+      label.style.maxWidth = 'none';
+      fullWidth = Math.ceil(label.scrollWidth) + 2;
+      apply(current);
+    };
+    const tick = () => {
+      current += (target - current) * 0.14;
+      if (Math.abs(target - current) < 0.002) {
+        current = target;
+        apply(current);
+        rafId = 0;
+        return;
+      }
+      apply(current);
+      rafId = requestAnimationFrame(tick);
+    };
+    const onScroll = () => {
+      target = Math.min(1, Math.max(0, window.scrollY / 220));
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    };
+    measure();
+    document.fonts?.ready?.then(measure);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    cleanupScroll = () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }
 
   function safeUrl(url) {
     try {
@@ -250,5 +291,5 @@ export function createBot(options = {}) {
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   agree.addEventListener('click', () => { store.set('tsb-terms', config.terms.version); start(); input.focus(); });
 
-  return { open, close, destroy() { stopWorker(); host.remove(); } };
+  return { open, close, destroy() { cleanupScroll(); stopWorker(); host.remove(); } };
 }
