@@ -1,6 +1,21 @@
-# tiny-site-bot
+<p align="center"><img src=".github/logo.svg" width="96" alt="tiny-site-bot logo"></p>
+<h1 align="center">tiny-site-bot</h1>
+<p align="center">A pebble-sized helper that answers from your own pages.<br>No server. No API key.</p>
+<p align="center">
+<a href="https://github.com/builds-stream/tiny-site-bot/stargazers"><img src="https://img.shields.io/github/stars/builds-stream/tiny-site-bot?style=social" alt="Star on GitHub"></a>
+<a href="https://www.npmjs.com/package/@builds-stream/tiny-site-bot"><img src="https://img.shields.io/npm/v/@builds-stream/tiny-site-bot" alt="npm version"></a>
+</p>
 
-A small helper bot for static websites. It says hi, points visitors to the right page, and admits when it doesn't know. No server, no API key.
+**If it saves you from hard-coding one more reply, please [give it a star ⭐](https://github.com/builds-stream/tiny-site-bot). It helps others find it.**
+
+## What it can do
+
+- Answers in sentences taken from your pages, with links underneath.
+- Handles "what is this site?" and "what apps do you have?" without rules.
+- Understands follow-ups ("how do I install **it**?"), small typos and common synonyms.
+- Indexes subdomains too: `npx tiny-site-bot build ./dist --also=https://code.example.com,https://apps.example.com`
+
+New options: `about` (your own "what is this site" answer) and `branding: false` (hides the star link in the widget).
 
 ## Quick start
 
@@ -30,15 +45,15 @@ Run `build` after every site build, then deploy. Serve over HTTPS or localhost (
 
 The model runs in a web worker, not the service worker: browsers stop idle service workers and block the dynamic imports the model library needs.
 
-It returns fixed replies and links. It does not write answers unless you turn on the experimental LLM.
+It quotes the most relevant sentences from your pages. It does not generate new text unless you turn on the experimental LLM.
 
 ## Options
 
 | Option | Default | What it does |
 |---|---|---|
-| `name`, `placeholder` | `Site helper` | Bot name and input hint |
+| `name`, `placeholder` | `Pebble` | Bot name and input hint |
 | `launcher` | `?` | Button text or emoji |
-| `buttonShape` | `circle` | `circle`, `rounded`, `square`, `pill` |
+| `buttonShape` | `pebble` | `pebble`, `circle`, `rounded`, `square`, `pill` |
 | `position` | `right` | `right` or `left` |
 | `chatStyle` | `bubbles` | `bubbles` or `minimal` |
 | `colorScheme` | `auto` | `auto`, `light`, `dark` |
@@ -50,7 +65,7 @@ It returns fixed replies and links. It does not write answers unless you turn on
 | `helpLink` | `null` | Shown when the bot is unsure |
 | `model` | on | `{ enabled, name, dtype, library, minSimilarity, maxChunks }` |
 | `llm` | off | `{ enabled, name, dtype }` |
-| `timeouts` | ms | `{ index: 8000, reply: 4000, llmReply: 15000, model: 30000 }` |
+| `timeouts` | ms | `{ index: 8000, reply: 4000, llmReply: 30000, model: 30000 }` |
 | `serviceWorker` | `true` | Set `false` to skip |
 | `assetBase` | script folder | Where the built bot files live |
 | `siteRoot` | parent of `assetBase` | Base for page links |
@@ -81,7 +96,7 @@ Run `build` on the output folder. Client-rendered apps with empty HTML need pre-
 
 ## Optional tiny LLM
 
-`llm: { enabled: true }` uses SmolLM2-135M to write one short sentence above the links. It adds a download of well over 100 MB, is slow on many phones and **can make things up**. It is off by default. Update your terms text if you enable it.
+`llm: { enabled: true }` uses SmolLM2-360M to rephrase the answer. Replies that stray from your page text are discarded. It adds a download of several hundred MB, is slow on many phones and **can make things up**. It is off by default. Update your terms text if you enable it.
 
 ## Excluding pages
 
@@ -116,4 +131,4 @@ Please do not open a public issue for a vulnerability. Use **Security → Report
 
 ## License
 
-[MIT](LICENSE)
+Code licensed under [MIT](LICENSE). Any related documentation is licensed under CC BY-SA.

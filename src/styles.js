@@ -1,11 +1,11 @@
 export default `
-:host { --accent:#0f5c63; --accent-text:#fff; --bg:#fff; --text:#16282b; --soft:#eaf1f1; --line:#cfdcdd;
+:host { --accent:#34506b; --accent-text:#fff; --bg:#fff; --text:#1b2430; --soft:#eef0f3; --line:#d9dde3;
   --radius:14px; --launcher-radius:50%; --font:system-ui,-apple-system,"Segoe UI",sans-serif;
   position:fixed; z-index:2147483000; right:16px; bottom:calc(16px + env(safe-area-inset-bottom,0px));
   font:15px/1.45 var(--font); color:var(--text); color-scheme:light; }
 :host([data-position="left"]) { right:auto; left:16px; }
-:host([data-scheme="dark"]) { --bg:#142123; --text:#e6f0f0; --soft:#203336; --line:#34494c; color-scheme:dark; }
-@media (prefers-color-scheme:dark) { :host([data-scheme="auto"]) { --bg:#142123; --text:#e6f0f0; --soft:#203336; --line:#34494c; color-scheme:dark; } }
+:host([data-scheme="dark"]) { --bg:#161b22; --text:#e8ecf1; --soft:#232b36; --line:#38424f; color-scheme:dark; }
+@media (prefers-color-scheme:dark) { :host([data-scheme="auto"]) { --bg:#161b22; --text:#e8ecf1; --soft:#232b36; --line:#38424f; color-scheme:dark; } }
 * { box-sizing:border-box; }
 [hidden] { display:none !important; }
 button,input { font:inherit; }
@@ -49,6 +49,15 @@ header strong { display:block; font-size:16px; }
 form { display:flex; gap:8px; padding:10px; border-top:1px solid var(--line); }
 input { flex:1; min-width:0; font-size:16px; padding:10px 12px; border:1px solid var(--line); border-radius:var(--radius); background:var(--bg); color:var(--text); }
 form .primary { width:auto; }
+pre { margin:8px 0 0; padding:8px 10px; border-radius:8px; background:var(--bg); color:var(--text); overflow-x:auto; font-size:12px; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; }
+.chips button { border:1px solid var(--line); border-radius:999px; background:none; color:inherit; padding:6px 12px; font-size:13px; }
+.chips button:hover { background:var(--soft); }
+.brand { display:block; text-align:center; font-size:12px; padding:0 0 8px; color:inherit; opacity:.7; text-decoration:none; }
+.brand:hover { opacity:1; text-decoration:underline; }
+.typing { animation:tsb-wait 1s ease-in-out infinite alternate; }
+@keyframes tsb-wait { to { opacity:.45; } }
+@media (prefers-reduced-motion:reduce) { .typing { animation:none; } }
 @media (prefers-reduced-motion:reduce) { .launcher, .panel { animation:none; } .launcher, .primary, .close { transition:none; } }
 @media (max-width:480px) {
   :host { right:14px; bottom:calc(14px + env(safe-area-inset-bottom,0px)); }

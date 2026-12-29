@@ -1,12 +1,19 @@
 {
   "name": "@builds-stream/tiny-site-bot",
-  "version": "0.1.3",
-  "description": "A tiny in-browser helper bot for static sites: finds pages, handles small talk, says when it doesn't know.",
+  "version": "0.2.0",
+  "description": "An in-browser helper bot for static sites that answers from your own pages. No server, no API key.",
   "type": "module",
   "main": "src/tiny-site-bot.js",
-  "exports": { ".": "./src/tiny-site-bot.js" },
-  "bin": { "tiny-site-bot": "bin/cli.js" },
-  "files": ["src", "bin"],
+  "exports": {
+    ".": "./src/tiny-site-bot.js"
+  },
+  "bin": {
+    "tiny-site-bot": "bin/cli.js"
+  },
+  "files": [
+    "src",
+    "bin"
+  ],
   "publishConfig": {
     "access": "public"
   },
@@ -22,7 +29,15 @@
     "test": "node --test",
     "demo": "node bin/cli.js build demo && npx --yes serve@14.2.4 demo"
   },
-  "engines": { "node": ">=18" },
-  "keywords": ["chatbot", "static-site", "rag", "service-worker", "web-worker"],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "chatbot",
+    "static-site",
+    "rag",
+    "service-worker",
+    "web-worker"
+  ],
   "license": "MIT"
 }

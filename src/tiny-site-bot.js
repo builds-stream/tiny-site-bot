@@ -1,13 +1,15 @@
 import styles from './styles.js';
-import { createIndex, search, cannedReply, resultReply } from './engine.js';
+import { createIndex, cannedReply, respond } from './engine.js';
 
 export const defaults = {
-  name: 'Site helper',
+  name: 'Pebble',
   launcher: '?',            // text or emoji on the button
   position: 'right',        // 'right' | 'left'
   colorScheme: 'auto',      // 'auto' | 'light' | 'dark'
   chatStyle: 'bubbles',     // 'bubbles' | 'minimal'
-  buttonShape: 'circle',    // 'circle' | 'rounded' | 'square' | 'pill'
+  buttonShape: 'pebble',    // 'pebble' | 'circle' | 'rounded' | 'square' | 'pill'
+  about: '',                // answer for "what is this site?" (default: home meta description)
+  branding: true,           // small "Star tiny-site-bot" link under the chat
   theme: {},                // accent, accentText, bg, text, soft, line, radius, font
   css: '',                  // extra CSS inside the widget
   terms: {
@@ -17,14 +19,18 @@ export const defaults = {
     url: '',
   },
   messages: {
-    welcome: 'Hi! Ask me where to find something.',
-    greeting: 'Hi! What are you looking for?',
+    welcome: 'Hi! I’m {name}. Ask me anything about this site.',
+    greeting: 'Hi there! What can I help you with?',
     howAreYou: 'Doing fine, thanks. What can I help you find?',
     thanks: 'You’re welcome!',
     bye: 'Bye! Come back any time.',
     help: 'Here’s how to reach a person.',
+    human: 'I’m an automated helper, not a person. I answer from what’s on this site.',
+    identity: 'I’m {name}, the automated helper for this site.',
+    capabilities: 'I can explain what’s on this site, list what’s here and point you to the right page. Try “What is this site?”',
+    openers: ['Sure.', 'Good question.', 'Here’s what I found.', ''],
     found: 'This should help:',
-    unknown: 'I don’t know that one. Try other words, or ask for help.',
+    unknown: 'I couldn’t find that on this site. Could you say it another way?',
     loading: 'Getting ready…',
     slow: 'Still looking…',
     failed: 'I couldn’t load the site search. Please use the menu or ask for help.',
@@ -38,10 +44,10 @@ export const defaults = {
     dtype: 'q8',
     library: 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2',
     minSimilarity: 0.35,
-    maxChunks: 200,
+    maxChunks: 600,
   },
-  llm: { enabled: false, name: 'HuggingFaceTB/SmolLM2-135M-Instruct', dtype: 'q4' },
-  timeouts: { index: 8000, reply: 4000, llmReply: 15000, model: 30000 },
+  llm: { enabled: false, name: 'HuggingFaceTB/SmolLM2-360M-Instruct', dtype: 'q4' },
+  timeouts: { index: 8000, reply: 4000, llmReply: 30000, model: 30000 },
   serviceWorker: true,
   maxPages: 30,             // only for live crawling, when rag.json is missing
 };
@@ -78,8 +84,8 @@ export function createBot(options = {}) {
   host.dataset.position = config.position;
   host.dataset.scheme = config.colorScheme;
   host.dataset.style = config.chatStyle;
-  const shapes = { circle: '50%', rounded: '16px', square: '0', pill: '999px' };
-  host.style.setProperty('--launcher-radius', shapes[config.buttonShape] ?? '50%');
+  const shapes = { pebble: '58% 42% 54% 46% / 52% 56% 44% 48%', circle: '50%', rounded: '16px', square: '0', pill: '999px' };
+  host.style.setProperty('--launcher-radius', shapes[config.buttonShape] ?? shapes.pebble);
   for (const [k, v] of Object.entries(config.theme)) {
     host.style.setProperty('--' + k.replace(/[A-Z]/g, c => '-' + c.toLowerCase()), v);
   }
@@ -91,11 +97,12 @@ export function createBot(options = {}) {
   const terms = el('div', { className: 'terms' }, el('p', { textContent: config.terms.text }));
   if (config.terms.url) terms.append(el('p', {}, el('a', { href: config.terms.url, textContent: 'Read the full terms' })));
   terms.append(agree);
+  const brand = el('a', { className: 'brand', href: 'https://github.com/builds-stream/tiny-site-bot', target: '_blank', rel: 'noopener', textContent: '★ Star tiny-site-bot on GitHub', hidden: !config.branding });
   const log = el('div', { className: 'log', role: 'log', hidden: true });
   const input = el('input', { placeholder: config.placeholder, ariaLabel: config.placeholder, maxLength: 200, autocomplete: 'off', enterKeyHint: 'send' });
   const form = el('form', { hidden: true }, input, el('button', { className: 'primary', textContent: 'Send' }));
   const panel = el('section', { className: 'panel', role: 'dialog', ariaLabel: config.name, hidden: true },
-    el('header', {}, el('div', {}, el('strong', { textContent: config.name }), status), closeBtn), terms, log, form);
+    el('header', {}, el('div', {}, el('strong', { textContent: config.name }), status), closeBtn), terms, log, form, brand);
   const label = el('span', { className: 'tsb-label', textContent: config.launcher });
   const launcher = el('button', { className: 'launcher', type: 'button', ariaLabel: `Open ${config.name}`, ariaExpanded: 'false' }, label);
   root.append(el('style', { textContent: styles + config.css }), panel, launcher);
@@ -148,28 +155,33 @@ export function createBot(options = {}) {
     } catch { return null; }
   }
 
-  function add(who, text, links = []) {
+  function add(who, text, links = [], { code, suggestions = [] } = {}) {
+    log.querySelector('.chips')?.remove();
     const bubble = el('div', { className: `msg ${who}` }, el('div', { textContent: text }));
     bubble.setAttribute('part', `message ${who}`);
+    if (code) bubble.append(el('pre', {}, el('code', { textContent: code })));
     for (const link of links) {
       const href = safeUrl(link.url);
       if (href) bubble.append(el('a', { className: 'sign', href, textContent: link.label }));
     }
     log.append(bubble);
+    if (suggestions.length) {
+      log.append(el('div', { className: 'chips' }, ...suggestions.map(s =>
+        el('button', { type: 'button', textContent: s, onclick: () => { input.value = s; form.requestSubmit(); } }))));
+    }
     log.scrollTop = log.scrollHeight;
     return bubble;
   }
 
   // Keyword search on the page itself: the safety net if the worker is slow or broken.
+  let context = {};
   async function fallbackReply(message) {
-    const canned = cannedReply(message, config);
-    if (canned) return canned;
     if (!fallbackIndex) {
       const res = await fetch(config.indexUrl, { signal: AbortSignal.timeout(config.timeouts.index) });
       if (!res.ok) throw new Error('No index');
       fallbackIndex = createIndex((await res.json()).docs);
     }
-    return resultReply(search(fallbackIndex, message), config);
+    return respond(fallbackIndex, message, config, context);
   }
 
   function stopWorker() {
@@ -230,7 +242,7 @@ export function createBot(options = {}) {
     if (started) return;
     started = true;
     status.textContent = msg.loading;
-    add('bot', msg.welcome);
+    add('bot', msg.welcome.replace('{name}', config.name), [], { suggestions: ['What is this site?', 'What can you do?'] });
     registerServiceWorker().catch(() => {});
     startWorker();
   }
@@ -243,7 +255,7 @@ export function createBot(options = {}) {
       const done = reply => { clearTimeout(timer); pending.delete(id); resolve(reply); };
       const timer = setTimeout(() => done(null), limit);
       pending.set(id, done);
-      worker.postMessage({ type: 'ask', id, message });
+      worker.postMessage({ type: 'ask', id, message, context });
     });
   }
 
@@ -256,6 +268,7 @@ export function createBot(options = {}) {
     input.value = '';
     add('user', message);
     const typing = add('bot', '…');
+    typing.classList.add('typing');
     const slow = setTimeout(() => { typing.firstChild.textContent = msg.slow; }, 1200);
     let reply;
     try {
@@ -268,8 +281,11 @@ export function createBot(options = {}) {
       reply = { text: msg.failed, links: config.helpLink ? [config.helpLink] : [] };
     }
     clearTimeout(slow);
+    // A short, length-based pause reads more naturally than an instant wall of text.
+    await new Promise(r => setTimeout(r, Math.min(900, 250 + reply.text.length * 3)));
     typing.remove();
-    add('bot', reply.text, reply.links);
+    if (reply.topic !== undefined) context = { topic: reply.topic };
+    add('bot', reply.text, reply.links, reply);
     busy = false;
   });
 

@@ -1,5 +1,5 @@
 // Copied to the site root as tsb-sw.js. Caches only the bot's own files and its library.
-const CACHE = 'tsb-v1';
+const CACHE = 'tsb-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(

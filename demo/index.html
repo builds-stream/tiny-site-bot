@@ -10,12 +10,14 @@
     <h1>Fern Street Bakery</h1>
     <p>Fresh sourdough and pastries, baked every morning.</p>
     <p><a href="hours.html">Opening hours</a> | <a href="contact.html">Contact</a></p>
+    <p><a href="https://github.com/builds-stream/tiny-site-bot">★ Like this helper? Star tiny-site-bot on GitHub</a></p>
   </main>
   <script type="module">
     import { createBot } from './tiny-site-bot/tiny-site-bot.js';
     createBot({
       name: 'Crumb',
       launcher: '🥐',
+      about: 'Fern Street Bakery bakes fresh sourdough and pastries every morning.',
       theme: { accent: '#8a3b12' },
       helpLink: { label: 'Contact the bakery', url: 'contact.html' },
       responses: [{ match: ['gluten', 'gluten free'], text: 'Ask our staff about allergens before ordering.', link: { label: 'Contact us', url: 'contact.html' } }],
